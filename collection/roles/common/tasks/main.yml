@@ -157,8 +157,8 @@
 # reboot the node starts on its own drops every NFS client, so it is off unless
 # common_unattended_reboot is set. The time goes to `shutdown -r <time>` as is,
 # so check it first: unquoted 10:00-23:59 load from YAML 1.1 as integers
-# (22:00 -> 1320), hence `is string` before the regex, short-circuited because
-# the `match` test raises on a non-string.
+# (22:00 -> 1320), hence `is string` before the regex (the spec asks for a
+# string; the `match` test alone would coerce 1320 to text and just not match).
 - name: Check the unattended-upgrades reboot time
   ansible.builtin.assert:
     that:

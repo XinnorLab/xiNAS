@@ -46,16 +46,17 @@ BASE_LINES = [
 
 def _ansible_bool(value: Any) -> bool:
     # ansible-core's `bool` filter: true/yes/on/1 (any case) are true, the rest false.
+    # It lower-cases a string but does not strip it, so " yes" is false there too.
     if isinstance(value, bool):
         return value
     if isinstance(value, str):
-        return value.strip().lower() in ("yes", "on", "true", "1")
+        return value.lower() in ("yes", "on", "true", "1")
     return value == 1
 
 
 def _ansible_match(value: Any, pattern: str) -> bool:
-    # ansible's `match` test is re.match; it raises on a non-string, which is
-    # why the assert must test `is string` first and short-circuit.
+    # Stricter than ansible-core's `match` test, which coerces with to_text: this
+    # raises on a non-string, so a test passes only if `is string` short-circuits.
     return re.match(pattern, value) is not None
 
 

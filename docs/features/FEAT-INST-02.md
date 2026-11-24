@@ -4,7 +4,7 @@ Area: INST (`docs/Installer/`)
 Profile: small
 Owner: Sergey Platonov
 Approvers: spec and plan Sergey Platonov; acceptance Sergey Platonov
-Current gate: G5 Task (PR open)
+Current gate: G6 Feature (G5 passed; hardware steps open)
 Spec status: approved
 Branch: fix/unattended-upgrades-reboot-policy (off release/3.14 @ `d22e88c1`)
 
@@ -209,6 +209,28 @@ Rebuild: `Requires-Rebuild: common`
      (optional).
   4. The approval came before the amended text. The G3 (amendment) row
      now waits for the owner's confirmation.
+- Implementation review REV-INST-02-IMPL-01 (G5, 2026-11-23,
+  `implementation-reviewer`, on `f9e8d85e`): spec compliance **pass**,
+  code quality **pass**. It confirmed every Result item, that all 29
+  tasks carry `common` (including the apt block's), that site.yml and
+  the three preset playbooks apply `common` without role-level tags so
+  `--tags common` now runs the whole role, and that the FEAT-INST-01
+  kernel-hold tests still hold. Four minor findings, all fixed in the
+  follow-up commit:
+  - R1: the `Reload sysctl` handler comment said the task applies the
+    drop-in; the handler does now.
+  - R2: the role README did not say the legacy `sysctl.conf` strip waits
+    for both `90-perf-*.conf` drop-ins.
+  - R3: a task comment and the test's `match` shim said Ansible's `match`
+    test raises on a non-string; ansible-core coerces with `to_text`, so
+    `1320` just fails the pattern. The shim stays stricter on purpose and
+    now says so.
+  - R4: the test's `bool` shim stripped whitespace; Ansible's `to_bool`
+    does not.
+  R1 and R3, and a reworded assertion message in
+  `tests/test_sysctl_dropin_ownership.py`, were written by the authoring
+  session on 2026-10-20 but never committed; they were taken over as
+  written.
 
 ## Task results
 
@@ -222,9 +244,12 @@ Rebuild: `Requires-Rebuild: common`
 ## Next step
 
 1. CI on the PR runs the Verification lines.
-2. The implementation review (G5) finishes; its findings go into the PR.
-3. The hardware steps on `xinas-rc-vm` (G6), then forward-port to
-   `release/3.15`.
+2. ~~The implementation review (G5)~~ — passed 2026-11-23, findings fixed.
+3. The hardware steps (G6). `xinas-rc-vm` no longer exists: xinas-box was
+   rebuilt for another project in 2026-11 and the VM's disks are gone. The
+   steps need another xiNAS node, or the owner accepts running them on the
+   first node that receives `v3.14.0-rc.2`.
+4. Forward-port to `release/3.15`.
 
 ## Retrospective (after G7)
 

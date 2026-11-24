@@ -7,7 +7,10 @@ Baseline configuration for all storage nodes. Installs essential packages, confi
 * **`common_packages`** – list of baseline packages to install.
 * **`common_sysctl`** – dictionary of sysctl parameters. Written to
   `/etc/sysctl.d/80-xinas-common.conf`; the role never writes to the shared
-  `/etc/sysctl.conf` and strips the keys older versions left there. The task
+  `/etc/sysctl.conf` and strips the keys older versions left there — but only
+  once both `perf_tuning` drop-ins (`/etc/sysctl.d/90-perf-net.conf`,
+  `90-perf-vm.conf`) exist, so a host still on the legacy layout keeps its
+  perf keys until `perf_tuning` has written them again. The task
   writes the file with `reload: false`; the `Reload sysctl` handler
   (`sysctl -e --system`) applies it, so a re-run never drops `perf_tuning`'s
   live values. See
