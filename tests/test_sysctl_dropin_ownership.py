@@ -232,8 +232,8 @@ def test_common_purges_legacy_keys_from_sysctl_conf_before_writing_its_dropin():
 
     sysctl_idx = next(idx for idx, t in enumerate(tasks) if _module(t, SYSCTL_MODULES) is not None)
     assert purge_idx < sysctl_idx, (
-        "the purge must run before the sysctl task, otherwise the play still "
-        "aborts on the stale SunRPC line before reaching it"
+        "the purge must run before the sysctl task that writes the drop-in "
+        "replacing the legacy lines"
     )
 
     purge = _module(tasks[purge_idx], ("lineinfile", "ansible.builtin.lineinfile"))

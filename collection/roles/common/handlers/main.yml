@@ -4,8 +4,9 @@
 ---
 # -e: this walks every file under /etc/sysctl.d, /usr/lib/sysctl.d and
 # /etc/sysctl.conf, including files xiNAS does not own. A key another package
-# left behind for a module that is not loaded must not fail the play -- the
-# role's own drop-in is reloaded strictly by the task itself.
+# left behind for a module that is not loaded must not fail the play. This is
+# also what applies the role's own drop-in: the sysctl task uses reload: false
+# (docs/Installer/spec.md §3.1).
 - name: Reload sysctl
   ansible.builtin.command: sysctl -e --system
 
