@@ -4,7 +4,9 @@
   gather_facts: true
   roles:
     - role: common
+      tags: [common]
     - role: doca_ofed
+      tags: [doca_ofed]
     - role: net_controllers
     - role: xiraid_classic  # EULA is accepted automatically
       when: not (xiraid_skip_install | default(false) | bool)

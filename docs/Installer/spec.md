@@ -654,7 +654,9 @@ Effective values listed below come from each role's `defaults/main.yml`, overrid
     kernel already installed and waiting for the reboot this role
     requires is therefore included.
   - **Per kernel K.** If `modinfo -k K macsec` fails, the role asks apt
-    for `linux-modules-extra-K`. When `apt-cache policy
+    for `linux-modules-extra-K`. Both server and client run this query with
+    `LC_ALL=C` so the parser receives the same field names regardless of
+    the inherited locale. When `apt-cache policy
     linux-modules-extra-K` reports a candidate (its `Candidate:` line is
     not `(none)`), the role installs that package and runs `modinfo -k
     K macsec` again.

@@ -43,7 +43,7 @@
 - name: Look up linux-modules-extra for kernels without macsec
   ansible.builtin.shell: >-
     set -o pipefail;
-    apt-cache policy linux-modules-extra-{{ item.item }}
+    LC_ALL=C apt-cache policy linux-modules-extra-{{ item.item }}
     | awk '/Candidate:/ {print $2}'
   args:
     executable: /bin/bash
