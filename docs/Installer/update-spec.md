@@ -73,7 +73,9 @@ of the commits it ships — see *Update rebuild markers* in `CLAUDE.md`).
 **Installer role selectors.** In `playbooks/site.yml`, the `common` and
 `doca_ofed` rebuild tags select their complete respective roles, including
 the kernel hold and the macsec prerequisite. Together they select both in
-play order. Neither selects `perf_tuning`. Keep the narrower task tags for
+play order. On an installed host the `common` role keeps the current hostname
+and timezone unless the configuration sets them ([spec.md](spec.md) §3.1).
+Neither selects `perf_tuning`. Keep the narrower task tags for
 manual runs. Verify with `ansible-playbook playbooks/site.yml --list-tasks
 --tags common,doca_ofed`.
 

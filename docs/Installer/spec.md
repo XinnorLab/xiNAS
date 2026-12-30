@@ -591,6 +591,19 @@ Effective values listed below come from each role's `defaults/main.yml`, overrid
   **not** parse the hostname to recover the license hwkey or vice-versa —
   anything validating the license-to-host binding must read
   `xicli license show` directly.
+- **Hostname and timezone on an installed host.** An in-app update runs this
+  role with `--tags common` and none of the `-e` variables the install used
+  (`autoinstall.sh --hostname` is one of them, §7.3), so the role's defaults
+  must not overwrite what the host already has.
+  - `xinas_hostname` or `common_timezone` set in the configuration overlay or
+    with `-e` is applied on every run, fresh or not.
+  - When one is empty (the default), a fresh install gets `xiNAS-<HWKEY>` or
+    `common_timezone_default` (`Europe/Amsterdam`), and an installed host keeps
+    its current value. The hwkey tasks are skipped there as well.
+  - Installed means `/etc/systemd/system/xinas-api.service` exists. The
+    `xinas_api` role runs after `common` and the uninstaller removes the unit,
+    so an install that stopped earlier, or a reinstall after an uninstall,
+    still gets the defaults.
 - **apt cache refresh with one retry.** The role refreshes the cache through
   the apt module (`cache_valid_time: 3600`); if that fails, it retries once
   with `apt-get update --allow-releaseinfo-change`, and any other cause fails
@@ -1200,7 +1213,8 @@ points somewhere other than `/tmp/license` it is copied there, where
 `raid_fs` applies it via `xicli license update`.
 
 **Hostname:** when set it is passed as `-e xinas_hostname=<NAME>`;
-otherwise the `common` role keeps its `xiNAS-<HWKEY>` default.
+otherwise the `common` role applies its `xiNAS-<HWKEY>` default on a fresh
+install and keeps the current hostname on an installed host (§3.1).
 
 ### 7.4 Dry run / validation
 

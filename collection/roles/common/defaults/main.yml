@@ -6,7 +6,10 @@
 # -------------------------------------------------------------
 # defaults/main.yml
 # -------------------------------------------------------------
-common_timezone: "Europe/Amsterdam"
+# Timezone to enforce on every run. If empty, a fresh install gets
+# common_timezone_default and an installed host keeps the timezone it has.
+common_timezone: ""
+common_timezone_default: "Europe/Amsterdam"
 common_packages:
   - curl
   - vim
@@ -21,7 +24,8 @@ common_sysctl:
   net.core.rmem_max: 268435456
   net.core.wmem_max: 268435456
   vm.swappiness: 10
-# Hostname for the node. If empty, the role constructs 'xiNAS-HWKEY'.
+# Hostname for the node. If empty, the role constructs 'xiNAS-HWKEY' on a fresh
+# install and keeps the current hostname on an installed host.
 xinas_hostname: ""
 # Fail the play before the first apt call when the CPU does not report the
 # `avx` flag: xiRAID's kernel-module package refuses to install without it.

@@ -3,7 +3,11 @@
 Baseline configuration for all storage nodes. Installs essential packages, configures timezone, NTP, basic kernel tuning and security updates.
 
 ## Variables
-* **`common_timezone`** – system timezone (default `Europe/Amsterdam`).
+* **`common_timezone`** – system timezone, enforced on every run when set
+  (default empty: a fresh install gets `common_timezone_default`, an installed
+  host keeps the timezone it has).
+* **`common_timezone_default`** – timezone of a fresh install that sets no
+  `common_timezone` (default `Europe/Amsterdam`).
 * **`common_packages`** – list of baseline packages to install.
 * **`common_sysctl`** – dictionary of sysctl parameters. Written to
   `/etc/sysctl.d/80-xinas-common.conf`; the role never writes to the shared
@@ -11,7 +15,9 @@ Baseline configuration for all storage nodes. Installs essential packages, confi
   [docs/Installer/spec.md](../../../docs/Installer/spec.md) §3.1.
 * **`chrony_service_name`** – name of the chrony service to manage (default `chrony`).
 * **`chrony_package_name`** – name of the chrony package to install (default `chrony`).
-* **`xinas_hostname`** – hostname to set. Defaults to `xiNAS-HWKEY`.
+* **`xinas_hostname`** – hostname to set, enforced on every run when set
+  (default empty: a fresh install gets `xiNAS-HWKEY`, an installed host keeps
+  its current hostname).
 * **`xinas_require_avx`** – fail the play before the first `apt` call when
   the CPU does not report the `avx` flag, which xiRAID's kernel-module
   package refuses to install without (default `true`). Skipped
