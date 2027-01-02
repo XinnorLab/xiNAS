@@ -105,9 +105,22 @@
     state: present
   tags: [ntp]
 
+# An in-app update re-runs this role (`--tags common`) with none of the -e
+# variables the install used, so the hostname and timezone *defaults* must not
+# replace what the host already has. xinas-api.service is installed later in
+# site.yml and removed by the uninstaller, so its presence means this role has
+# already applied them once. Contract: docs/Installer/spec.md §3.1 "Hostname and
+# timezone on an installed host".
+- name: Check whether xiNAS is already installed (keep its hostname and timezone)
+  ansible.builtin.stat:
+    path: /etc/systemd/system/xinas-api.service
+  register: common_installed_unit
+  tags: [timezone, hostname]
+
 - name: Set timezone
   community.general.timezone:
-    name: "{{ common_timezone }}"
+    name: "{{ common_timezone or common_timezone_default }}"
+  when: common_timezone | length > 0 or not common_installed_unit.stat.exists
   tags: [timezone]
 
 - name: Enable and start chrony (NTP)
@@ -206,7 +219,9 @@
     path: "{{ playbook_dir }}/../keys"
     state: directory
     mode: "0700"
-  when: xinas_hostname | length == 0
+  when:
+    - xinas_hostname | length == 0
+    - not common_installed_unit.stat.exists
   tags: [hostname]
 
 - name: Retrieve xiRAID hardware key
@@ -216,7 +231,9 @@
   register: hwkey_result
   changed_when: false
   failed_when: false
-  when: xinas_hostname | length == 0
+  when:
+    - xinas_hostname | length == 0
+    - not common_installed_unit.stat.exists
   tags: [hostname]
 
 - name: Cache hardware key for future use
@@ -226,6 +243,7 @@
     mode: "0600"
   when:
     - xinas_hostname | length == 0
+    - not common_installed_unit.stat.exists
     - hwkey_result.rc | default(1) == 0
     - hwkey_result.stdout | default('') | trim | length > 0
   tags: [hostname]
@@ -236,6 +254,7 @@
   register: hwkey_cached
   when:
     - xinas_hostname | length == 0
+    - not common_installed_unit.stat.exists
     - hwkey_result.rc | default(1) != 0
   failed_when: hwkey_cached is failed
   tags: [hostname]
@@ -247,6 +266,7 @@
       rc: 0
   when:
     - xinas_hostname | length == 0
+    - not common_installed_unit.stat.exists
     - hwkey_result.rc | default(1) != 0
     - hwkey_cached is not failed
   tags: [hostname]
@@ -256,10 +276,12 @@
     xinas_hostname: "xiNAS-{{ hwkey_result.stdout | trim | upper }}"
   when:
     - xinas_hostname | length == 0
+    - not common_installed_unit.stat.exists
     - hwkey_result.stdout | default('') | trim | length > 0
   tags: [hostname]
 
 - name: Set system hostname
   ansible.builtin.hostname:
     name: "{{ xinas_hostname }}"
+  when: xinas_hostname | length > 0 or not common_installed_unit.stat.exists
   tags: [hostname]

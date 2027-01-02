@@ -69,3 +69,9 @@ def test_site_yml_keeps_the_xiraid_skip_guard():
     assert "xiraid_skip_install" in str(entry.get("when", "")), (
         "playbooks/site.yml no longer guards xiraid_classic with xiraid_skip_install"
     )
+
+
+def test_installer_rebuild_tags_select_only_the_requested_site_roles():
+    roles = yaml.safe_load(SITE.read_text())[0]["roles"]
+    for tag in ("common", "doca_ofed"):
+        assert [r["role"] for r in roles if tag in r.get("tags", [])] == [tag]

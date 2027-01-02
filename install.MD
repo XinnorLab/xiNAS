@@ -369,7 +369,7 @@ Edit via: provisioning menu **> Advanced Settings > Hostname**
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `xinas_hostname` | `""` (auto-generate) | System hostname. If empty, generates `xiNAS-<HWKEY>` |
+| `xinas_hostname` | `""` (auto-generate) | System hostname. If empty, a fresh install generates `xiNAS-<HWKEY>` and an installed host keeps its current hostname |
 
 ### Performance Tuning
 
@@ -497,9 +497,9 @@ ansible-playbook playbooks/site.yml --tags nfs_server  # Single role
 
 | Variable | Default |
 |----------|---------|
-| `common_timezone` | `Europe/Amsterdam` |
+| `common_timezone` | `""` (`Europe/Amsterdam` on a fresh install; an installed host keeps its own) |
 | `common_packages` | `[curl, vim, htop, chrony, ...]` |
-| `xinas_hostname` | `""` (auto-generate from HWKEY) |
+| `xinas_hostname` | `""` (auto-generate from HWKEY on a fresh install; an installed host keeps its own) |
 
 #### 2. doca_ofed
 

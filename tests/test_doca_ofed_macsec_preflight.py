@@ -12,15 +12,17 @@ before DOCA otherwise. Contract: docs/Installer/spec.md §3.2 *Kernel module
 prerequisite*; the client role applies it under its NIC gate,
 docs/Client/client-setup-spec.md §5.2.
 
-Every check runs against both the server role and the client role. Everything
-is validated as parsed YAML -- no host, no Ansible run -- in the style of
+Every check runs against both the server role and the client role. The candidate test runs
+the actual shell pipeline against a stub. Other checks use parsed YAML in the style of
 tests/test_doca_ofed_handler_order.py. The kernel-version extraction is checked
 by applying the role's own ``sed`` expression with Python's ``re``.
 """
 
 from __future__ import annotations
 
+import os
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -202,3 +204,30 @@ def test_client_loops_tolerate_a_skipped_nic_gate():
         loop = str(task.get("loop", ""))
         if "doca_ofed_" in loop:
             assert "default([])" in loop, f"client preflight task {idx} loops without a default"
+
+
+@pytest.mark.parametrize("candidate", ["6.8.0-142.142", "(none)"])
+def test_candidate_lookup_is_locale_independent(tasks, candidate, tmp_path):
+    _, task = _register(tasks, "doca_ofed_extra_candidates")
+    script = task["ansible.builtin.shell"].replace("{{ item.item }}", "6.8.0-142-generic")
+    apt = tmp_path / "apt-cache"
+    apt.write_text(
+        "#!/bin/sh\n"
+        '[ "$*" = "policy linux-modules-extra-6.8.0-142-generic" ] || exit 1\n'
+        'if [ "$LC_ALL" = de_DE.UTF-8 ]; then echo "Kandidat: $VERSION"; '
+        'else echo "Candidate: $VERSION"; fi\n'
+    )
+    apt.chmod(0o755)
+    result = subprocess.run(
+        ["/bin/bash", "-c", script],
+        env={
+            **os.environ,
+            "PATH": f"{tmp_path}:{os.environ['PATH']}",
+            "LC_ALL": "de_DE.UTF-8",
+            "VERSION": candidate,
+        },
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert result.stdout.strip() == candidate
